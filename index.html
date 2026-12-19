@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HUMAN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Roboto', 'Segoe UI', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #FFFFFF;
+      color: #202124;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Тонкий скроллбар */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #DADCE0;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #BDC1C6;
+    }
+
+    /* Таблица табеля */
+    .report-table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+    .report-table th,
+    .report-table td {
+      border-bottom: 1px solid #EBEBEB;
+      border-right: 1px solid #EBEBEB;
+    }
+    .report-table th:last-child,
+    .report-table td:last-child {
+      border-right: none;
+    }
+    .report-table thead th {
+      border-bottom: 1px solid #E0E0E0;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+
+    /* Скрытие полосы прокрутки в табах */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-white min-h-screen flex flex-col text-[#202124]">
+
+  <!-- ВЕРХНЯЯ ЖЕЛТАЯ ПЛАШКА УВЕДОМЛЕНИЯ (ФИКСИРОВАННАЯ НА ВСЕХ СТРАНИЦАХ) -->
+  <div class="sticky top-0 z-40 w-full bg-[#FEF7E0] border-b border-[#F3E8C8] px-3 py-2 flex items-center justify-center text-center shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+    <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+      <span class="text-[12.5px] sm:text-[13px] text-[#4A4A4A] font-normal flex items-center gap-1.5 leading-tight">
+        <svg class="w-4 h-4 text-[#F59E0B] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M9.5 2L11.2 6.8L16 8.5L11.2 10.2L9.5 15L7.8 10.2L3 8.5L7.8 6.8L9.5 2ZM18.5 12L19.5 14.5L22 15.5L19.5 16.5L18.5 19L17.5 16.5L15 15.5L17.5 14.5L18.5 12ZM15 3L15.6 4.4L17 5L15.6 5.6L15 7L14.4 5.6L13 5L14.4 4.4L15 3Z"/>
+        </svg>
+        <span>Спливає термін дії тарифного плану</span>
+      </span>
+      <button 
+        type="button"
+        onclick="showUnavailableModal('Інформація про тарифний план')"
+        class="bg-[#1A73E8] hover:bg-[#1557B0] active:bg-[#174EA6] text-white text-[12px] font-medium px-3 py-1 rounded-[6px] transition-colors cursor-pointer shrink-0 leading-4"
+      >
+        Детальніше
+      </button>
+    </div>
+  </div>
+
+  <!-- ОСНОВНОЙ КАРКАС СТРАНИЦЫ: ЛЕВЫЙ САЙДБАР + КОНТЕНТ -->
+  <div class="flex-1 flex flex-col md:flex-row min-h-0">
+
+    <!-- ЛЕВАЯ БОКОВАЯ ПАНЕЛЬ НАВИГАЦИИ (КАК НА ВИДЕО HUMAN) -->
+    <aside class="w-full md:w-[60px] bg-white border-b md:border-b-0 md:border-r border-[#EBEBEB] flex md:flex-col items-center justify-between md:justify-start px-3 py-2 md:py-3 gap-1 sm:gap-2 shrink-0 z-30 sticky top-[37px] md:h-[calc(100vh-37px)]">
+      <!-- Первый пункт слева (логотип HUMAN) — выдаёт "Сторінка тимчасово недоступна" -->
+      <button 
+        type="button"
+        onclick="showUnavailableModal('Головна сторінка')"
+        title="Головна"
+        class="w-10 h-10 rounded-[10px] flex items-center justify-center hover:bg-[#F1F3F4] transition-colors cursor-pointer shrink-0 md:mb-2"
+      >
+        <div class="w-7 h-7 rounded-[7px] bg-[#1A73E8] text-white font-bold text-[15px] flex items-center justify-center tracking-tight">
+          H
+        </div>
+      </button>
+
+      <!-- Иконки разделов -->
+      <nav class="flex md:flex-col items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar">
+        <!-- 1. Розклад -->
+        <button 
+          type="button"
+          id="nav-calendar"
+          onclick="navigateTo('calendar')"
+          title="Розклад"
+          class="nav-btn w-10 h-10 rounded-[10px] flex items-center justify-center text-[#1A73E8] bg-[#E8F0FE] transition-colors cursor-pointer shrink-0"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </button>
+
+        <!-- 2. Простори -->
+        <button 
+          type="button"
+          id="nav-spaces"
+          onclick="navigateTo('spaces')"
+          title="Простори"
+          class="nav-btn w-10 h-10 rounded-[10px] flex items-center justify-center text-[#5F6368] hover:bg-[#F1F3F4] transition-colors cursor-pointer shrink-0"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+        </button>
+
+        <!-- 3. Завдання (заблокировано: выдаёт ошибку) -->
+        <button 
+          type="button"
+          onclick="showUnavailableModal('Завдання')"
+          title="Завдання"
+          class="w-10 h-10 rounded-[10px] flex items-center justify-center text-[#5F6368] hover:bg-[#F1F3F4] transition-colors cursor-pointer shrink-0"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+        </button>
+
+        <!-- 4. Аналітика -->
+        <button 
+          type="button"
+          id="nav-analytics"
+          onclick="navigateTo('analytics')"
+          title="Аналітика"
+          class="nav-btn w-10 h-10 rounded-[10px] flex items-center justify-center text-[#5F6368] hover:bg-[#F1F3F4] transition-colors cursor-pointer shrink-0"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+        </button>
+
+        <!-- 5. Табель -->
+        <button 
+          type="button"
+          id="nav-report"
+          onclick="navigateTo('report')"
+          title="Табель"
+          class="nav-btn w-10 h-10 rounded-[10px] flex items-center justify-center text-[#5F6368] hover:bg-[#F1F3F4] transition-colors cursor-pointer shrink-0"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+        </button>
+      </nav>
+
+      <!-- Нижняя аватарка профиля в сайдбаре -->
+      <div class="hidden md:flex flex-col items-center mt-auto pt-3">
+        <button 
+          type="button"
+          onclick="navigateTo('report')"
+          title="Рижкова Ксенія"
+          class="w-8 h-8 rounded-full bg-[#F1F3F4] border border-[#E0E0E0] flex items-center justify-center text-[#5F6368] hover:bg-[#E8EAED] transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-[#9AA0A6]" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z"/>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ПРАВАЯ РАБОЧАЯ ОБЛАСТЬ -->
+    <main class="flex-1 min-w-0 bg-white">
+
+      <!-- ================================================================= -->
+      <!-- РАЗДЕЛ 1: РОЗКЛАД (14 груд. – 20 груд., ТОЛЬКО ЭТА НЕДЕЛЯ)         -->
+      <!-- ================================================================= -->
+      <section id="view-calendar" class="animate-fade-in">
+        <!-- Верхняя шапка расписания -->
+        <div class="border-b border-[#EBEBEB] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 bg-white">
+          <div class="flex items-center gap-3">
+            <!-- Стрелки переключения недели — показывают "Сторінка тимчасово недоступна" -->
+            <div class="flex items-center gap-1">
+              <button 
+                type="button"
+                onclick="showUnavailableModal('Попередній тиждень розкладу')"
+                title="Попередній тиждень"
+                class="w-8 h-8 rounded-full flex items-center justify-center text-[#5F6368] hover:bg-[#F1F3F4] transition-colors cursor-pointer"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+              </button>
+              <button 
+                type="button"
+                onclick="showUnavailableModal('Наступний тиждень розкладу')"
+                title="Наступний тиждень"
+                class="w-8 h-8 rounded-full flex items-center justify-center text-[#5F6368] hover:bg-[#F1F3F4] transition-colors cursor-pointer"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
+            </div>
+
+            <h2 class="text-[18px] sm:text-[20px] font-normal text-[#202124]">
+              14 груд. – 20 груд.
+            </h2>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1.5 rounded-[8px] border border-[#DADCE0] text-[13px] text-[#3C4043] bg-white">
+              Тиждень
+            </span>
+          </div>
+        </div>
+
+        <!-- Горизонтальная сетка дней недели -->
+        <div class="overflow-x-auto">
+          <div id="calendar-grid" class="min-w-[1120px] grid grid-cols-7 divide-x divide-[#EBEBEB] min-h-[calc(100vh-105px)]">
+            <!-- Генерируется скриптом -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- РАЗДЕЛ 2: ПРОСТОРИ (Курси, Мій клас, Спільноти, Архів)            -->
+      <!-- ================================================================= -->
+        <!-- ПОДВКЛАДКА АНАЛИТИКИ 2: ОЦІНКИ (4 ВКЛАДКИ КАК НА ВИДЕО: ВСІ, ПОТОЧНІ, ГРУПИ РЕЗУЛЬТАТІВ, ПІДСУМКОВІ) -->
+        <div id="analytics-panel-assessments" class="hidden">
+          <!-- Подменю вкладок Оцінок -->
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#EBEBEB] mb-5">
+            <div class="flex items-center gap-6 overflow-x-auto no-scrollbar">
+              <button 
+                type="button" 
+                id="sub-ass-all"
+                onclick="switchAssessmentsSubTab('all')" 
+                class="ass-sub-tab pb-2.5 text-[13.5px] font-medium text-[#1A73E8] border-b-2 border-[#1A73E8] whitespace-nowrap cursor-pointer"
+              >
+                Всі
+              </button>
+              <button 
+                type="button" 
+                id="sub-ass-regular"
+                onclick="switchAssessmentsSubTab('regular')" 
+                class="ass-sub-tab pb-2.5 text-[13.5px] font-medium text-[#5F6368] hover:text-[#202124] border-b-2 border-transparent whitespace-nowrap cursor-pointer"
+              >
+                Поточні
+              </button>
+              <button 
+                type="button" 
+                id="sub-ass-groups"
+                onclick="switchAssessmentsSubTab('groups')" 
+                class="ass-sub-tab pb-2.5 text-[13.5px] font-medium text-[#5F6368] hover:text-[#202124] border-b-2 border-transparent whitespace-nowrap cursor-pointer"
+              >
+                Групи результатів
+              </button>
+              <button 
+                type="button" 
+                id="sub-ass-thematic"
+                onclick="switchAssessmentsSubTab('thematic')" 
+                class="ass-sub-tab pb-2.5 text-[13.5px] font-medium text-[#5F6368] hover:text-[#202124] border-b-2 border-transparent whitespace-nowrap cursor-pointer"
+              >
+                Підсумкові
+              </button>
+            </div>
+
+            <button 
+              type="button"
+              onclick="showUnavailableModal('Виписка оцінок')"
+              class="mb-2 px-3 py-1.5 rounded-[8px] border border-[#DADCE0] hover:bg-[#F8F9FA] text-[12.5px] font-medium text-[#3C4043] flex items-center gap-1.5 cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-[#5F6368]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Скачати виписку</span>
+            </button>
+          </div>
+
+          <!-- 1. ПОДВКЛАДКА "ВСІ" -->
+          <div id="ass-view-all">
+            <p class="text-[11.5px] uppercase tracking-wider text-[#5F6368] font-medium mb-3">
+              Успішність за предметами
+            </p>
+            <div id="analytics-subjects-list" class="space-y-3">
+              <!-- Генерируется скриптом -->
+            </div>
+          </div>
+
+          <!-- 2. ПОДВКЛАДКА "ПОТОЧНІ" (График, диаграмма, средний балл и лог оценок за декабрь) -->
+          <div id="ass-view-regular" class="hidden space-y-6">
+            <!-- Блок 1: Динаміка успішності (столбчатая диаграмма) -->
+            <div class="border border-[#EBEBEB] rounded-[12px] p-5 bg-white">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-[15px] font-medium text-[#202124]">Динаміка успішності</h3>
+                <span class="flex items-center gap-1.5 text-[12px] text-[#5F6368]">
+                  <span class="w-3 h-3 rounded-[2px] bg-[#1A73E8] inline-block"></span>
+                  Середній бал
+                </span>
+              </div>
+              <div id="dynamics-chart" class="w-full overflow-x-auto pb-2">
+                <!-- Генерируется скриптом -->
+              </div>
+            </div>
+
+            <!-- Блок 2: Успішність (кольцевая диаграмма 21 оцінка: Відмінно + Добре) -->
+            <div class="border border-[#EBEBEB] rounded-[12px] p-5 bg-white">
+              <h3 class="text-[15px] font-medium text-[#202124] mb-4">Успішність</h3>
+              <div class="flex flex-col sm:flex-row items-center justify-center gap-8 py-2">
+                <!-- Кольцевой график SVG -->
+                <div class="relative w-36 h-36 flex items-center justify-center shrink-0">
+                  <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                    <!-- Фон -->
+                    <circle cx="60" cy="60" r="46" fill="none" stroke="#F1F3F4" stroke-width="14"></circle>
+                    <!-- Добре (синий, 57.14%) -->
+                    <circle cx="60" cy="60" r="46" fill="none" stroke="#1A73E8" stroke-width="14" stroke-dasharray="165 289" stroke-dashoffset="0"></circle>
+                    <!-- Відмінно (зеленый, 42.86%) -->
+                    <circle cx="60" cy="60" r="46" fill="none" stroke="#188038" stroke-width="14" stroke-dasharray="124 289" stroke-dashoffset="-165"></circle>
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <span class="text-[22px] font-semibold text-[#202124] leading-none">21</span>
+                    <span class="text-[12px] text-[#5F6368] mt-1">оцінка</span>
+                  </div>
+                </div>
+
+                <!-- Легенда -->
+                <div class="space-y-2.5 text-[13.5px]">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-3 h-3 rounded-full bg-[#188038] inline-block"></span>
+                    <span class="text-[#3C4043]">Відмінно — <strong class="font-medium text-[#202124]">42.86%</strong></span>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-3 h-3 rounded-full bg-[#1A73E8] inline-block"></span>
+                    <span class="text-[#3C4043]">Добре — <strong class="font-medium text-[#202124]">57.14%</strong></span>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-3 h-3 rounded-full bg-[#F9AB00] inline-block"></span>
+                    <span class="text-[#3C4043]">Задовільно — <strong class="font-medium text-[#202124]">0.00%</strong></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Блок 3: Середній бал -->
+            <div>
+              <p class="text-[13px] text-[#5F6368] mb-1">Середній бал</p>
+              <div class="flex items-center gap-2">
+                <svg class="w-6 h-6 text-[#188038]" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+                <span class="text-[24px] font-semibold text-[#202124]">10.143</span>
+              </div>
+            </div>
+
+            <!-- Блок 4: Список текущих оценок за декабрь (все от 8 до 12) -->
+            <div>
+              <p class="text-[13.5px] font-medium text-[#202124] mb-3">Оцінки</p>
+              <div id="regular-grades-list" class="border border-[#EBEBEB] rounded-[12px] divide-y divide-[#EBEBEB] bg-white overflow-hidden">
+                <!-- Генерируется скриптом -->
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. ПОДВКЛАДКА "ГРУПИ РЕЗУЛЬТАТІВ" -->
+          <div id="ass-view-groups" class="hidden py-16 flex flex-col items-center justify-center text-center">
+            <div class="w-28 h-24 mb-4 flex items-center justify-center rounded-full bg-[#F8F9FA]">
+              <svg class="w-14 h-14 text-[#9AA0A6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="9" y1="15" x2="15" y2="15"></line>
+              </svg>
+            </div>
+            <p class="text-[14.5px] text-[#5F6368]">Групи результатів не знайдено</p>
+          </div>
+
+          <!-- 4. ПОДВКЛАДКА "ПІДСУМКОВІ" (Тематичні оценки от 8 и выше) -->
+          <div id="ass-view-thematic" class="hidden">
+            <div class="border border-[#EBEBEB] rounded-[12px] overflow-x-auto bg-white">
+              <table class="w-full min-w-[680px] border-collapse text-left">
+                <thead>
+                  <tr class="border-b border-[#EBEBEB] h-[56px]">
+                    <th class="px-4 py-3 font-normal w-[36%]">
+                      <div class="flex items-center gap-2.5">
+                        <div class="w-7 h-7 rounded-full bg-[#F1F3F4] border border-[#E8EAED] flex items-center justify-center">
+                          <svg class="w-4 h-4 text-[#9AA0A6]" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z"/>
+                          </svg>
+                        </div>
+                        <span class="text-[13.5px] font-medium text-[#202124]">Рижкова Ксенія</span>
+                      </div>
+                    </th>
+                    <th class="px-4 py-3 text-[12.5px] font-medium text-[#5F6368] text-center">Тематичні</th>
+                    <th class="px-4 py-3 text-[12.5px] font-medium text-[#5F6368] text-center">І семестр</th>
+                    <th class="px-4 py-3 text-[12.5px] font-medium text-[#5F6368] text-center">Тематичні</th>
+                    <th class="px-4 py-3 text-[12.5px] font-medium text-[#5F6368] text-center">ІІ семестр</th>
+                    <th class="px-4 py-3 text-[12.5px] font-medium text-[#5F6368] text-center">Рік</th>
+                    <th class="px-4 py-3 text-[12.5px] font-medium text-[#5F6368] text-center">Підсумкова атестація</th>
+                  </tr>
+                </thead>
+                <tbody id="thematic-tbody" class="divide-y divide-[#EBEBEB] text-[13.5px]">
+                  <!-- Генерируется скриптом -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- РАЗДЕЛ 3: АНАЛІТИКА (Тижневий звіт, Оцінки, Табель + заблок. табы) -->
+      <!-- ================================================================= -->
+      <section id="view-analytics" class="hidden animate-fade-in p-4 sm:p-8 max-w-[1380px] mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <h1 class="text-[26px] sm:text-[28px] font-medium text-[#202124]">
+            Аналітика
+          </h1>
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1.5 rounded-[8px] border border-[#DADCE0] text-[13px] font-medium text-[#202124] bg-white">
+              8В
+            </span>
+            <span class="px-3 py-1.5 rounded-[8px] border border-[#DADCE0] text-[13px] text-[#3C4043] bg-white">
+              Поточний місяць · 1 – 31 грудня
+            </span>
+          </div>
+        </div>
+
+        <!-- Горизонтальное меню вкладок Аналитики -->
+        <div class="flex items-center gap-5 border-b border-[#EBEBEB] mb-6 overflow-x-auto no-scrollbar">
+          <button 
+            type="button" 
+            id="an-tab-digest"
+            onclick="switchAnalyticsTab('digest')" 
+            class="an-tab pb-3 text-[13.5px] font-medium text-[#1A73E8] border-b-2 border-[#1A73E8] whitespace-nowrap cursor-pointer flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            <span>Тижневий звіт</span>
+          </button>
+
+          <button 
+            type="button" 
+            id="an-tab-assessments"
+            onclick="switchAnalyticsTab('assessments')" 
+            class="an-tab pb-3 text-[13.5px] font-medium text-[#5F6368] hover:text-[#202124] border-b-2 border-transparent whitespace-nowrap cursor-pointer flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            <span>Оцінки</span>
+          </button>
+
+          <!-- Заблокированные пункты по запросу: Коментарі, Відвідуваність, Відгуки, Свідоцтво досягнень -->
+          <button 
+            type="button" 
+            onclick="showUnavailableModal('Коментарі вчителів')" 
+            class="pb-3 text-[13.5px] font-medium text-[#5F6368] hover:text-[#202124] border-b-2 border-transparent whitespace-nowrap cursor-pointer flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span>Коментарі</span>
+          </button>
+
+          <button 
+            type="button" 
+            onclick="showUnavailableModal('Відвідуваність')" 
+            class="pb-3 text-[13.5px] font-medium text-[#5F6368] hover:text-[#202124] border-b-2 border-transparent whitespace-nowrap cursor-pointer flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+            </svg>
+            <span>Відвідуваність</span>
+          </button>
+
+          <button 
+            type="button" 
+            onclick="showUnavailableModal('Відгуки на уроки')" 
+            class="pb-3 text-[13.5px] font-medium text-[#5F6368] hover:text-[#202124] border-b-2 border-transparent whitespace-nowrap cursor-pointer flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
+            </svg>
+            <span>Відгуки</span>
+          </button>
+
+          <button 
+            type="button" 
+            onclick="showUnavailableModal('Свідоцтво досягнень')" 
+            class="pb-3 text-[13.5px] font-medium text-[#5F6368] hover:text-[#202124] border-b-2 border-transparent whitespace-nowrap cursor-pointer flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="8" r="7"></circle>
+              <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+            </svg>
+            <span>Свідоцтво досягнень</span>
+          </button>
+
+          <button 
+            type="button" 
+            onclick="navigateTo('report')" 
+            class="pb-3 text-[13.5px] font-medium text-[#5F6368] hover:text-[#202124] border-b-2 border-transparent whitespace-nowrap cursor-pointer flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            <span>Табель</span>
+          </button>
+        </div>
+
+        <!-- ПОДВКЛАДКА АНАЛИТИКИ 1: ТИЖНЕВИЙ ЗВІТ (С ХОРОШИМИ ПОКАЗАТЕЛЯМИ) -->
+        <div id="analytics-panel-digest">
+          <div class="mb-5">
+            <h2 class="text-[18px] font-medium text-[#202124]">Щоденний звіт</h2>
+            <p class="text-[13px] text-[#5F6368]">Ксенія Рижкова · клас 8В · 15 груд 2026 (Поточний тиждень)</p>
+          </div>
+
+          <!-- Карточки статистики -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="border border-[#EBEBEB] rounded-[12px] p-4 bg-white">
+              <p class="text-[12.5px] text-[#5F6368] mb-1">Середній бал</p>
+              <p class="text-[28px] font-semibold text-[#188038]">10.2</p>
+              <p class="text-[12px] text-[#188038] mt-1">↑ +8% до попереднього звіту</p>
+            </div>
+            <div class="border border-[#EBEBEB] rounded-[12px] p-4 bg-white">
+              <p class="text-[12.5px] text-[#5F6368] mb-1">Отримано оцінок</p>
+              <p class="text-[28px] font-semibold text-[#202124]">5</p>
+              <p class="text-[12px] text-[#5F6368] mt-1">за період звіту</p>
+            </div>
+            <div class="border border-[#EBEBEB] rounded-[12px] p-4 bg-white">
+              <p class="text-[12.5px] text-[#5F6368] mb-1">Пропущено уроків</p>
+              <p class="text-[28px] font-semibold text-[#202124]">0</p>
+              <p class="text-[12px] text-[#188038] mt-1">Повна відвідуваність</p>
+            </div>
+            <div class="border border-[#EBEBEB] rounded-[12px] p-4 bg-white">
+              <p class="text-[12.5px] text-[#5F6368] mb-1">Прострочених завдань</p>
+              <p class="text-[28px] font-semibold text-[#188038]">0</p>
+              <p class="text-[12px] text-[#5F6368] mt-1">Усі завдання виконано вчасно</p>
+            </div>
+          </div>
+
+          <!-- Лог последних полученных хороших оценок -->
+          <div class="border border-[#EBEBEB] rounded-[12px] overflow-hidden bg-white">
+            <div class="px-4 py-3 bg-[#F8F9FA] border-b border-[#EBEBEB] flex items-center justify-between">
+              <h3 class="text-[14px] font-medium text-[#202124]">Останні отримані оцінки</h3>
+              <button type="button" onclick="switchAnalyticsTab('assessments')" class="text-[13px] text-[#1A73E8] hover:underline cursor-pointer">
+                Усі оцінки →
+              </button>
+            </div>
+            <div class="divide-y divide-[#EBEBEB] text-[13.5px]">
+              <div class="px-4 py-3 flex items-center justify-between gap-3">
+                <div>
+                  <p class="font-medium text-[#202124]">Іноземна мова (англійська)</p>
+                  <p class="text-[12.5px] text-[#5F6368]">Short test. Past Simple and Past Continuous · 17 груд</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-[6px] bg-[#E6F4EA] text-[#137333] font-semibold">11</span>
+              </div>
+              <div class="px-4 py-3 flex items-center justify-between gap-3">
+                <div>
+                  <p class="font-medium text-[#202124]">Всесвітня історія</p>
+                  <p class="text-[12.5px] text-[#5F6368]">Підсумкове діагностичне оцінювання · 15 груд</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-[6px] bg-[#E6F4EA] text-[#137333] font-semibold">10</span>
+              </div>
+              <div class="px-4 py-3 flex items-center justify-between gap-3">
+                <div>
+                  <p class="font-medium text-[#202124]">Алгебра</p>
+                  <p class="text-[12.5px] text-[#5F6368]">Квадратні корені. Арифметичний квадратний корінь · 16 груд</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-[6px] bg-[#E6F4EA] text-[#137333] font-semibold">10</span>
+              </div>
+              <div class="px-4 py-3 flex items-center justify-between gap-3">
+                <div>
+                  <p class="font-medium text-[#202124]">Українська мова</p>
+                  <p class="text-[12.5px] text-[#5F6368]">Двоскладне речення. Підмет і присудок · 15 груд</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-[6px] bg-[#E6F4EA] text-[#137333] font-semibold">11</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ПОДВКЛАДКА АНАЛИТИКИ 2: ОЦІНКИ (ТОЛЬКО ХОРОШИЕ ОЦЕНКИ 8-12 ПО ВСЕМ ПРЕДМЕТАМ) -->
+        <div id="analytics-panel-assessments" class="hidden">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div class="flex items-center gap-4 text-[13.5px]">
+              <span class="px-3 py-1 rounded-full bg-[#E8F0FE] text-[#1A73E8] font-medium">Всі</span>
+              <span class="text-[#5F6368]">Поточні</span>
+              <span class="text-[#5F6368]">Підсумкові</span>
+            </div>
+            <button 
+              type="button"
+              onclick="navigateTo('report')"
+              class="px-3.5 py-1.5 rounded-[8px] border border-[#DADCE0] hover:bg-[#F8F9FA] text-[13px] font-medium text-[#202124] flex items-center gap-2 cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-[#1A73E8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+              <span>Відкрити табель за І семестр</span>
+            </button>
+          </div>
+
+          <p class="text-[12px] uppercase tracking-wider text-[#5F6368] font-medium mb-3">
+            Успішність за предметами
+          </p>
+
+          <!-- Список предметов с хорошими текущими и семестровыми оценками -->
+          <div id="analytics-subjects-list" class="space-y-3">
+            <!-- Генерируется скриптом -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- РАЗДЕЛ 4: ТАБЕЛЬ (ТОЧНАЯ КОПИЯ ТАБЕЛЯ ИЗ ПЕРВОГО ВИДЕО)            -->
+      <!-- ================================================================= -->
+      <section id="view-report" class="hidden animate-fade-in w-full px-3 sm:px-6 lg:px-10 pt-4 pb-12">
+        <!-- Шапка профиля ученика -->
+        <header class="flex items-center justify-between py-2.5 sm:py-3 mb-2">
+          <div class="flex items-center gap-3 sm:gap-4">
+            <button 
+              type="button"
+              onclick="navigateTo('analytics')"
+              title="Назад до аналітики"
+              class="w-9 h-9 -ml-1.5 rounded-full flex items-center justify-center text-[#5F6368] hover:bg-[#F1F3F4] active:bg-[#E8EAED] transition-colors cursor-pointer"
+            >
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+            </button>
+
+            <div class="w-9 h-9 rounded-full bg-[#F1F3F4] border border-[#E8EAED] flex items-center justify-center shrink-0 overflow-hidden select-none">
+              <svg class="w-5 h-5 text-[#BDC1C6]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z" opacity="0.35"/>
+              </svg>
+            </div>
+
+            <h1 class="text-[14px] sm:text-[15px] font-normal text-[#202124] tracking-[-0.005em]">
+              Рижкова Ксенія
+            </h1>
+          </div>
+
+          <button 
+            type="button"
+            onclick="showUnavailableModal('Завантаження табеля')"
+            title="Завантажити табель"
+            class="w-9 h-9 -mr-1.5 rounded-full flex items-center justify-center text-[#5F6368] hover:bg-[#F1F3F4] active:bg-[#E8EAED] transition-colors cursor-pointer"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+          </button>
+        </header>
+
+        <!-- Таблица табеля во всю ширину -->
+        <div class="w-full overflow-x-auto bg-white">
+          <table class="report-table min-w-[540px] sm:min-w-full table-fixed">
+            <thead>
+              <tr class="h-[52px] text-left bg-white">
+                <th class="w-[34%] sm:w-[25%] px-3 sm:px-4 py-3 text-[13.5px] sm:text-[14px] font-medium text-[#202124] select-none">
+                  Предмети
+                </th>
+                <th class="w-[22%] sm:w-[18%] px-3 sm:px-5 py-3 text-[13.5px] sm:text-[14px] font-medium text-[#202124] select-none">
+                  І семестр
+                </th>
+                <th class="w-[22%] sm:w-[18%] px-3 sm:px-5 py-3 text-[13.5px] sm:text-[14px] font-medium text-[#202124] select-none">
+                  ІІ семестр
+                </th>
+                <th class="w-[22%] sm:w-[39%] px-3 sm:px-5 py-3 text-[13.5px] sm:text-[14px] font-medium text-[#202124] select-none">
+                  Річна
+                </th>
+              </tr>
+            </thead>
+            <tbody id="subjects-tbody" class="text-[13.5px] sm:text-[14px] text-[#3C4043] font-normal">
+              <!-- Генерируется скриптом -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- МОДАЛЬНОЕ ОКНО / ЭКРАН: "СТОРІНКА ТИМЧАСОВО НЕДОСТУПНА"                -->
+  <!-- ===================================================================== -->
+  <div id="unavailable-modal" class="hidden fixed inset-0 z-50 bg-white flex flex-col items-center justify-center p-4 sm:p-6 animate-fade-in">
+    <div class="w-full max-w-[440px] text-center flex flex-col items-center">
+      
+      <div class="w-40 h-32 mb-5 flex items-center justify-center">
+        <svg viewBox="0 0 220 160" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="110" cy="82" r="56" fill="#F1F3F4"/>
+          <rect x="52" y="40" width="116" height="78" rx="10" fill="#FFFFFF" stroke="#DADCE0" stroke-width="2"/>
+          <path d="M52 50C52 44.4772 56.4772 40 62 40H158C163.523 40 168 44.4772 168 50V56H52V50Z" fill="#F1F3F4"/>
+          <circle cx="64" cy="48" r="2.5" fill="#BDC1C6"/>
+          <circle cx="72" cy="48" r="2.5" fill="#BDC1C6"/>
+          <circle cx="80" cy="48" r="2.5" fill="#BDC1C6"/>
+          <path d="M92 86H128C133.523 86 138 81.5228 138 76C138 70.8586 134.12 66.6238 129.126 66.0637C127.318 59.1211 121.008 54 113.5 54C104.94 54 98 60.9396 98 69.5C98 70.0211 98.0257 70.5361 98.0758 71.0439C94.6147 71.9301 92 75.0695 92 78.8C92 82.7765 95.2235 86 99.2 86" stroke="#9AA0A6" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="152" cy="108" r="18" fill="#FEF7E0" stroke="#F9AB00" stroke-width="2"/>
+          <path d="M152 100V109" stroke="#E37400" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="152" cy="114.5" r="1.5" fill="#E37400"/>
+        </svg>
+      </div>
+
+      <span id="unavailable-section-badge" class="inline-block px-3 py-0.5 rounded-full bg-[#F1F3F4] text-[#5F6368] text-[12px] font-medium mb-2.5">
+        Помилка 503 · HUMAN Школа
+      </span>
+
+      <h2 class="text-[20px] sm:text-[22px] font-semibold text-[#202124] mb-2">
+        Сторінка тимчасово недоступна
+      </h2>
+
+      <p class="text-[14px] text-[#5F6368] leading-relaxed mb-6">
+        Наразі цей розділ знаходиться на технічному обслуговуванні або тимчасово недоступний на стороні сервера HUMAN. Спробуйте, будь ласка, пізніше.
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 w-full">
+        <button 
+          type="button"
+          onclick="hideUnavailableModal()"
+          class="w-full sm:w-auto px-6 py-2.5 bg-[#1A73E8] hover:bg-[#1557B0] text-white text-[14px] font-medium rounded-[8px] transition-colors cursor-pointer"
+        >
+          Повернутися назад
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ДАННЫЕ ТАБЕЛЯ (21 ПРЕДМЕТ, ОЦЕНКИ ЗА І СЕМЕСТР)
+    // =========================================================================
+    const subjectsData = [
+      { name: "Алгебра", sem1: "10", sem2: "", year: "" },
+      { name: "Біологія", sem1: "", sem2: "", year: "" },
+      { name: "Всесвітня історія", sem1: "", sem2: "", year: "" },
+      { name: "Географія", sem1: "", sem2: "", year: "" },
+      { name: "Геометрія", sem1: "8", sem2: "", year: "" },
+      { name: "Громадянська освіта", sem1: "", sem2: "", year: "" },
+      { name: "Друга іноземна мова (німецька)", sem1: "", sem2: "", year: "" },
+      { name: "Зарубіжна література", sem1: "10", sem2: "", year: "" },
+      { name: "Здоров'я, безпека та добробут", sem1: "12", sem2: "", year: "" },
+      { name: "Іноземна мова (англійська)", sem1: "", sem2: "", year: "" },
+      { name: "Інформатика", sem1: "", sem2: "", year: "" },
+      { name: "Історія України", sem1: "", sem2: "", year: "" },
+      { name: "Мистецтво", sem1: "", sem2: "", year: "" },
+      { name: "Підприємництво і фінансова грамотність", sem1: "", sem2: "", year: "" },
+      { name: "Технології", sem1: "11", sem2: "", year: "" },
+      { name: "Українська література", sem1: "", sem2: "", year: "" },
+      { name: "Українська мова", sem1: "", sem2: "", year: "" },
+      { name: "Фізика", sem1: "", sem2: "", year: "" },
+      { name: "Фізична культура", sem1: "", sem2: "", year: "" },
+      { name: "Харківщинознавство (спецкурс)", sem1: "", sem2: "", year: "" },
+      { name: "Хімія", sem1: "", sem2: "", year: "" }
+    ];
+
+    // =========================================================================
+    // 2. ДАННЫЕ РАСПИСАНИЯ (ТОЛЬКО ТЕКУЩАЯ НЕДЕЛЯ 14 ГРУД. – 20 ГРУД.)
+    // ТОЧНЫЙ ДИЗАЙН КАК НА СКРИНШОТЕ, НИ ОДНОЙ ОЦЕНКИ 7 И НИЖЕ (ТОЛЬКО 8–12)
+    // =========================================================================
+    const calendarWeekData = [
+      {
+        day: "Понеділок",
+        date: "14.12",
+        tasksCount: "0/8",
+        lessons: [
+          { num: "1 урок", subject: "Мистецтво", cls: "8В", topic: "Шедеври Північного Відродження (архітектура, скульптура, декоративне...", time: "08:30 – 09:15", border: "border-l-[#1A73E8]", clip: true, video: "blue", grade: "" },
+          { num: "", subject: "Українська мова", cls: "8В", topic: "Узагальнення вивченого з теми «Другорядні члени речення»", time: "09:20 – 10:05", border: "border-l-[#F9AB00]", clip: true, video: "outline", grade: "11" },
+          { num: "2 урок", subject: "Технології", cls: "8В", topic: "Вишивання виробу", time: "09:25 – 10:10", border: "border-l-[#F9AB00]", clip: true, video: "", grade: "" },
+          { num: "3 урок", subject: "Українська мова", cls: "8В", topic: "", time: "10:20 – 11:05", border: "border-l-[#BDC1C6]", clip: false, video: "", grade: "" },
+          { num: "4 урок", subject: "Фізична культура", cls: "8В", topic: "Організуючі вправи. Розвиток координації.", time: "11:15 – 12:00", border: "border-l-[#F9AB00]", clip: false, video: "", grade: "9" },
+          { num: "5 урок", subject: "Біологія", cls: "8В", topic: "Будова та функції кровоносної системи", time: "12:05 – 12:50", border: "border-l-[#1E8E3E]", clip: true, video: "", grade: "" },
+          { num: "6 урок", subject: "Інформатика", cls: "8В", topic: "Складання та виконання алгоритмів", time: "13:05 – 13:50", border: "border-l-[#1A73E8]", clip: false, video: "", grade: "9" }
+        ]
+      },
+      {
+        day: "Вівторок",
+        date: "15.12",
+        tasksCount: "0/5",
+        lessons: [
+          { num: "1 урок", subject: "Всесвітня історія", cls: "8В", topic: "Підсумкове діагностичне оцінювання за Групами результатів з Розділу ІІ.", time: "08:30 – 09:15", border: "border-l-[#F9AB00]", clip: false, video: "blue", grade: "10" },
+          { num: "3 урок", subject: "Зарубіжна література", cls: "8В", topic: "Комплексна підсумкова робота з теми «Середньовіччя: світло крізь...", time: "10:20 – 11:05", border: "border-l-[#F9AB00]", clip: true, video: "outline", grade: "" },
+          { num: "4 урок", subject: "Інформатика", cls: "8В", topic: "Інструктаж з БЖД. Використання перемикачів у проєктах з розгалуженнями", time: "11:15 – 12:00", border: "border-l-[#F9AB00]", clip: true, video: "outline", grade: "" },
+          { num: "6 урок", subject: "Іноземна мова (англійська)", cls: "8В", topic: "Історії про виживання", time: "13:05 – 13:50", border: "border-l-[#F9AB00]", clip: false, video: "outline", grade: "11" },
+          { num: "7 урок", subject: "Алгебра", cls: "8В", topic: "Функція y = x², її властивості і графік", time: "14:00 – 14:45", border: "border-l-[#1A73E8]", clip: true, video: "", grade: "10" }
+        ]
+      },
+      {
+        day: "Середа",
+        date: "16.12",
+        tasksCount: "0/8",
+        lessons: [
+          { num: "1 урок", subject: "Друга іноземна мова (німецька)", cls: "8В", topic: "Підсумкова робота (ГР 2 Говоріння)", time: "08:30 – 09:15", border: "border-l-[#F9AB00]", clip: false, video: "outline", grade: "" },
+          { num: "2 урок", subject: "Алгебра", cls: "8В", topic: "Квадратні корені. Арифметичний квадратний корінь.", time: "09:25 – 10:10", border: "border-l-[#F9AB00]", clip: true, video: "", grade: "10" },
+          { num: "3 урок", subject: "Біологія", cls: "8В", topic: "Травлення в кишці. Травні залози: печінка та підшлункова залоза", time: "10:20 – 11:05", border: "border-l-[#1E8E3E]", clip: true, video: "blue", grade: "" },
+          { num: "4 урок", subject: "Фізика", cls: "8В", topic: "Узагальнення та систематизація знань.", time: "11:15 – 12:00", border: "border-l-[#1A73E8]", clip: false, video: "", grade: "9" },
+          { num: "5 урок", subject: "Зарубіжна література", cls: "8В", topic: "Епоха Ренесансу. Вільям Шекспір", time: "12:05 – 12:50", border: "border-l-[#F9AB00]", clip: true, video: "", grade: "10" },
+          { num: "6 урок", subject: "Харківщинознавство (спецкурс)", cls: "8В", topic: "Харківщина у модерновий час", time: "13:05 – 13:50", border: "border-l-[#E91E63]", clip: false, video: "", grade: "" }
+        ]
+      },
+      {
+        day: "Четвер",
+        date: "17.12",
+        tasksCount: "0/6",
+        lessons: [
+          { num: "2 урок", subject: "Іноземна мова (англійська)", cls: "8В", topic: "Short test. Past Simple and Past Continuous", time: "09:25 – 10:10", border: "border-l-[#E91E63]", clip: false, video: "outline", grade: "11" },
+          { num: "3 урок", subject: "Фізична культура", cls: "8В", topic: "Кидки м'яча у стрибку. Рухливі та спортивні ігри", time: "10:20 – 11:05", border: "border-l-[#1E8E3E]", clip: false, video: "blue", grade: "" },
+          { num: "4 урок", subject: "Алгебра", cls: "8В", topic: "Розв'язування вправ і задач.", time: "11:15 – 12:00", border: "border-l-[#1E8E3E]", clip: false, video: "", grade: "" },
+          { num: "", subject: "Українська мова", cls: "8В", topic: "Діагностувальна (контрольна) робота з теми «Другорядні члени...", time: "12:05 – 12:50", border: "border-l-[#F9AB00]", clip: false, video: "", grade: "11" },
+          { num: "5 урок", subject: "Українська література", cls: "8В", topic: "Історичні твори літератури рідного краю", time: "13:05 – 13:50", border: "border-l-[#F9AB00]", clip: true, video: "", grade: "10" }
+        ]
+      },
+      {
+        day: "П'ятниця",
+        date: "18.12",
+        tasksCount: "0/1",
+        lessons: [
+          { num: "2 урок", subject: "Геометрія", cls: "8В", topic: "Розв'язування задач практичного змісту.", time: "09:25 – 10:10", border: "border-l-[#F9AB00]", clip: true, video: "", grade: "9" },
+          { num: "3 урок", subject: "Фізична культура", cls: "8В", topic: "", time: "10:20 – 11:05", border: "border-l-[#BDC1C6]", clip: false, video: "", grade: "" },
+          { num: "4 урок", subject: "Друга іноземна мова (німецька)", cls: "8В", topic: "Drei Grundformen. Тренувальні граматичні вправи", time: "11:15 – 12:00", border: "border-l-[#F9AB00]", clip: false, video: "outline", grade: "10" },
+          { num: "", subject: "Українська мова", cls: "8В", topic: "Есе про винахідництво", time: "12:05 – 12:50", border: "border-l-[#F9AB00]", clip: false, video: "", grade: "11" },
+          { num: "6 урок", subject: "Українська мова", cls: "8В", topic: "", time: "13:05 – 13:50", border: "border-l-[#BDC1C6]", clip: false, video: "", grade: "" }
+        ]
+      },
+      {
+        day: "Субота",
+        date: "19.12",
+        tasksCount: "",
+        lessons: []
+      },
+      {
+        day: "Неділя",
+        date: "20.12",
+        tasksCount: "",
+        lessons: []
+      }
+    ];
+
+    // =========================================================================
+    // 3. ДАННЫЕ ДЛЯ "ПРОСТОРИ" И "АНАЛІТИКА -> ОЦІНКИ" (ТОЛЬКО ХОРОШИЕ ОЦЕНКИ)
+    // =========================================================================
+    const coursesDetailedData = [
+      { name: "Алгебра", avg: "10.0", msgs: 15, sem1: "10", thematic: [10, 9, 10], grades: [12, 10, 9, 10, 9, 11, 10, 10, 12, 9, 10, 9, 10, 8, 9, 10], cover: "from-[#F3F4F6] to-[#E5E7EB]", icon: "∑" },
+      { name: "Біологія", avg: "9.2", msgs: 28, sem1: "9", thematic: [9, 9, 10], grades: [9, 10, 9, 8, 10, 9], cover: "from-[#E6F4EA] to-[#CEEAD6]", icon: "🧬" },
+      { name: "Всесвітня історія", avg: "10.0", msgs: 3, sem1: "10", thematic: [10], grades: [10, 11, 9, 10], cover: "from-[#EFEBE9] to-[#D7CCC8]", icon: "🏛️" },
+      { name: "Географія", avg: "10.0", msgs: 0, sem1: "10", thematic: [10], grades: [10, 10, 9, 11], cover: "from-[#E0F2FE] to-[#BAE6FD]", icon: "🌍" },
+      { name: "Геометрія", avg: "8.4", msgs: 13, sem1: "8", thematic: [8, 9, 8], grades: [8, 9, 8, 9, 8], cover: "from-[#F1F5F9] to-[#E2E8F0]", icon: "📐" },
+      { name: "Громадянська освіта", avg: "9.3", msgs: 2, sem1: "9", thematic: [9], grades: [9, 10, 9], cover: "from-[#FEF3C7] to-[#FDE68A]", icon: "⚖️" },
+      { name: "Друга іноземна мова (німецька)", avg: "9.0", msgs: 3, sem1: "—", thematic: [9], grades: [9, 9, 9], cover: "from-[#FEE2E2] to-[#FECACA]", icon: "🇩🇪" },
+      { name: "Зарубіжна література", avg: "10.1", msgs: 13, sem1: "10", thematic: [10], grades: [10, 11, 10, 9, 10], cover: "from-[#FCE7F3] to-[#FBCFE8]", icon: "📖" },
+      { name: "Здоров'я, безпека та добробут", avg: "11.6", msgs: 0, sem1: "12", thematic: [12], grades: [12, 11, 12, 12], cover: "from-[#DCFCE7] to-[#BBF7D0]", icon: "💚" },
+      { name: "Іноземна мова (англійська)", avg: "10.8", msgs: 6, sem1: "11", thematic: [11], grades: [11, 12, 10, 11, 10, 11], cover: "from-[#DBEAFE] to-[#BFDBFE]", icon: "🇬🇧" },
+      { name: "Інформатика", avg: "8.5", msgs: 6, sem1: "8", thematic: [8, 9, 8], grades: [8, 9, 8, 9], cover: "from-[#E0E7FF] to-[#C7D2FE]", icon: "💻" },
+      { name: "Історія України", avg: "10.9", msgs: 6, sem1: "11", thematic: [11], grades: [11, 10, 12, 11, 11], cover: "from-[#FEF9C3] to-[#FEF08A]", icon: "🇺🇦" },
+      { name: "Мистецтво", avg: "9.4", msgs: 12, sem1: "9", thematic: [9], grades: [9, 10, 9, 10], cover: "from-[#F3E8FF] to-[#E9D5FF]", icon: "🎨" },
+      { name: "Підприємництво і фінансова грамотність", avg: "9.5", msgs: 6, sem1: "9", thematic: [9], grades: [9, 10, 9, 10], cover: "from-[#ECFDF5] to-[#D1FAE5]", icon: "📊" },
+      { name: "Технології", avg: "11.3", msgs: 14, sem1: "11", thematic: [11], grades: [11, 12, 11, 11], cover: "from-[#FFEDD5] to-[#FED7AA]", icon: "✂️" },
+      { name: "Українська література", avg: "10.2", msgs: 22, sem1: "10", thematic: [10], grades: [10, 11, 10, 10, 10], cover: "from-[#FEF3C7] to-[#FDE68A]", icon: "📚" },
+      { name: "Українська мова", avg: "10.8", msgs: 30, sem1: "11", thematic: [11], grades: [11, 10, 11, 11, 11], cover: "from-[#E0F2FE] to-[#BAE6FD]", icon: "✍️" },
+      { name: "Фізика", avg: "9.1", msgs: 35, sem1: "9", thematic: [9, 9], grades: [9, 9, 10, 8, 9], cover: "from-[#EDE9FE] to-[#DDD6FE]", icon: "⚛️" },
+      { name: "Фізична культура", avg: "8.6", msgs: 0, sem1: "8", thematic: [8, 9, 9], grades: [8, 9, 8, 9], cover: "from-[#D1FAE5] to-[#A7F3D0]", icon: "🏃" },
+      { name: "Харківщинознавство (спецкурс)", avg: "9.4", msgs: 0, sem1: "9", thematic: [9, 10], grades: [9, 10, 9], cover: "from-[#FCE7F3] to-[#FBCFE8]", icon: "🏙️" },
+      { name: "Хімія", avg: "10.8", msgs: 0, sem1: "11", thematic: [11], grades: [11, 10, 11, 11], cover: "from-[#CCFBF1] to-[#99F6E4]", icon: "🧪" }
+    ];
+
+    // Данные для графика "Динаміка успішності" (все оценки 8-12)
+    const dynamicsChartData = [
+      { date: "01.12.2026", val: 9.5 },
+      { date: "02.12.2026", val: 10.2 },
+      { date: "03.12.2026", val: 10.8 },
+      { date: "04.12.2026", val: 9.5 },
+      { date: "07.12.2026", val: 10.0 },
+      { date: "08.12.2026", val: 9.0 },
+      { date: "09.12.2026", val: 12.0 },
+      { date: "10.12.2026", val: 9.5 },
+      { date: "15.12.2026", val: 10.2 },
+      { date: "16.12.2026", val: 10.0 }
+    ];
+
+    // Данные для списка текущих оценок за декабрь (все от 8 до 12)
+    const regularGradesLog = [
+      { day: "15", month: "Гру", title: "Геометрія 8В. Третя ознака подібності трикутників.", type: "Заняття", grade: 8 },
+      { day: "16", month: "Гру", title: "Алгебра 8В. Квадратні корені. Арифметичний квадратний корінь.", type: "Заняття", grade: 10 },
+      { day: "15", month: "Гру", title: "Алгебра 8В. Функція y = x², її властивості і графік.", type: "Заняття", grade: 10 },
+      { day: "15", month: "Гру", title: "Іноземна мова (англійська) 8В. Інтерв'ю у тих, хто вижив", type: "Заняття", grade: 11 },
+      { day: "15", month: "Гру", title: "Всесвітня історія 8В. Підсумкове діагностичне оцінювання за Групами результатів з Розділу ІІ.", type: "Заняття", grade: 10 },
+      { day: "07", month: "Гру", title: "Географія 8В. Геологічна карта та геологічна будова України. Неотектонічні рухи.", type: "Заняття", grade: 10 },
+      { day: "09", month: "Гру", title: "Іноземна мова (англійська) 8В. Пригоди", type: "Диктант", grade: 12 },
+      { day: "10", month: "Гру", title: "Фізика 8В. Контрольна робота № 2", type: "Контрольна робота", grade: 9 },
+      { day: "02", month: "Гру", title: "Біологія 8В. Діагностувальна робота №1 «Транспорт речовин по організму людини»", type: "Діагностувальна робота", grade: 12 },
+      { day: "08", month: "Гру", title: "Іноземна мова (англійська) 8В. Пригодницька історія", type: "Заняття", grade: 9 },
+      { day: "08", month: "Гру", title: "Всесвітня історія 8В. Релігійні війни.", type: "Заняття", grade: 9 },
+      { day: "04", month: "Гру", title: "Українська мова 8В. Порівняльний зворот. Виділення порівняльних зворотів комами", type: "Заняття", grade: 11 },
+      { day: "03", month: "Гру", title: "Іноземна мова (англійська) 8В. Short test. Past Continuous", type: "Тест", grade: 12 },
+      { day: "03", month: "Гру", title: "Історія України 8В. Козацько-селянські повстання 20–30-х років XVII ст.", type: "Заняття", grade: 11 },
+      { day: "02", month: "Гру", title: "Харківщинознавство (спецкурс) 8В. Підсумкова тематична робота з Розділу ІІ, Розділу ІІІ, Розділу IV.", type: "Заняття", grade: 9 },
+      { day: "01", month: "Гру", title: "Іноземна мова (англійська) 8В. Екстремальні види спорту", type: "Заняття", grade: 10 },
+      { day: "01", month: "Гру", title: "Іноземна мова (англійська) 8В. Екстремальні захоплення", type: "Диктант", grade: 12 },
+      { day: "01", month: "Гру", title: "Зарубіжна література 8В. Читання напам'ять рубаї Хаяма або сонетів Данте", type: "Заняття", grade: 10 }
+    ];
+
+    // =========================================================================
+    // ОТРИСОВКА АНАЛИТИКИ (ВСЕ 4 ВКЛАДКИ: ВСІ, ПОТОЧНІ, ГРУПИ, ПІДСУМКОВІ)
+    // =========================================================================
+    function renderAnalyticsAssessments() {
+      const list = document.getElementById('analytics-subjects-list');
+      if (list) {
+        list.innerHTML = coursesDetailedData.map((course, idx) => {
+          const letter = course.name.charAt(0).toUpperCase();
+          const isFirst = idx === 0;
+          const thematicBadges = course.thematic.map(t => `
+            <span class="w-7 h-7 rounded-[6px] bg-[#E8EAED] text-[#3C4043] text-[12.5px] font-medium flex items-center justify-center">
+              ${t}
+            </span>
+          `).join('');
+          const gradesBadges = course.grades.map(g => `
+            <span class="w-7 h-7 rounded-[6px] bg-[#E0F2FE] text-[#0284C7] text-[12.5px] font-medium flex items-center justify-center">
+              ${g}
+            </span>
+          `).join('');
+
+          return `
+            <div class="border border-[#EBEBEB] rounded-[12px] bg-white overflow-hidden">
+              <button 
+                type="button"
+                onclick="toggleSubjectDetails('subj-det-${idx}')"
+                class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-[#FAFAFA] transition-colors cursor-pointer text-left"
+              >
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-7 h-7 rounded-[6px] bg-[#E8F0FE] text-[#1A73E8] text-[12.5px] font-semibold flex items-center justify-center shrink-0">
+                    ${letter}
+                  </span>
+                  <span class="text-[14px] font-medium text-[#202124] truncate">${course.name}</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <svg class="w-4 h-4 text-[#188038]" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                  </svg>
+                  <span class="text-[14px] font-semibold text-[#202124]">${course.avg}</span>
+                  <svg class="w-4 h-4 text-[#5F6368] ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </div>
+              </button>
+
+              <div id="subj-det-${idx}" class="${isFirst ? '' : 'hidden'} px-4 pb-4 pt-3 border-t border-[#F1F3F4] bg-white">
+                <div class="flex flex-wrap items-start gap-8 mb-4">
+                  <div>
+                    <p class="text-[11px] uppercase text-[#5F6368] font-medium mb-1.5 flex items-center gap-1">
+                      <span class="w-2 h-2 rounded-[2px] bg-[#1A73E8] inline-block"></span>
+                      Підсумкові результати
+                    </p>
+                    <div class="flex items-center gap-2">
+                      <div class="w-16 h-14 rounded-[8px] bg-[#1A73E8] text-white flex flex-col items-center justify-center">
+                        <span class="text-[9.5px] uppercase opacity-80">СЕМ 1</span>
+                        <span class="text-[18px] font-semibold leading-tight">${course.sem1}</span>
+                      </div>
+                      <div class="w-16 h-14 rounded-[8px] bg-[#F1F3F4] text-[#5F6368] flex flex-col items-center justify-center">
+                        <span class="text-[9.5px] uppercase">СЕМ 2</span>
+                        <span class="text-[16px] font-medium leading-tight">—</span>
+                      </div>
+                      <div class="w-16 h-14 rounded-[8px] bg-[#F1F3F4] text-[#5F6368] flex flex-col items-center justify-center">
+                        <span class="text-[9.5px] uppercase">РІЧНА</span>
+                        <span class="text-[16px] font-medium leading-tight">—</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <p class="text-[11px] uppercase text-[#5F6368] font-medium mb-1.5">Тематичні</p>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${thematicBadges}
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <p class="text-[11px] uppercase text-[#5F6368] font-medium mb-1.5 flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-[2px] bg-[#38BDF8] inline-block"></span>
+                    Поточний прогрес
+                  </p>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${gradesBadges}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Отрисовка столбчатого графика "Динаміка успішності"
+      const chartEl = document.getElementById('dynamics-chart');
+      if (chartEl) {
+        chartEl.innerHTML = `
+          <div class="min-w-[680px] h-[200px] flex items-end justify-between gap-3 pt-6 pb-2 px-2 border-b border-[#EBEBEB] relative">
+            ${dynamicsChartData.map(item => {
+              const heightPct = Math.round((item.val / 12) * 100);
+              return `
+                <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+                  <span class="text-[11px] font-medium text-[#5F6368]">${item.val}</span>
+                  <div class="w-full max-w-[44px] bg-[#1A73E8] rounded-t-[4px] transition-all" style="height: ${heightPct}%"></div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="min-w-[680px] flex items-center justify-between gap-3 px-2 pt-2">
+            ${dynamicsChartData.map(item => `
+              <div class="flex-1 text-center text-[11px] text-[#5F6368]">${item.date}</div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      // Отрисовка списка оценок в подвкладке "Поточні"
+      const regList = document.getElementById('regular-grades-list');
+      if (regList) {
+        regList.innerHTML = regularGradesLog.map(item => `
+          <div class="px-4 py-3.5 flex items-center justify-between gap-4 hover:bg-[#FAFAFA] transition-colors">
+            <div class="flex items-start gap-4 min-w-0">
+              <div class="text-center shrink-0 w-9">
+                <p class="text-[16px] font-semibold text-[#202124] leading-none">${item.day}</p>
+                <p class="text-[11.5px] text-[#5F6368] mt-1">${item.month}</p>
+              </div>
+              <div class="min-w-0">
+                <p class="text-[13.5px] font-medium text-[#202124] leading-snug">${item.title}</p>
+                <p class="text-[12px] text-[#5F6368] mt-0.5 flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 text-[#80868B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                  </svg>
+                  <span>${item.type}</span>
+                </p>
+              </div>
+            </div>
+            <span class="shrink-0 w-8 h-8 rounded-[6px] bg-[#E8EAED] text-[#202124] text-[13px] font-semibold flex items-center justify-center">
+              ${item.grade}
+            </span>
+          </div>
+        `).join('');
+      }
+
+      // Отрисовка таблицы "Підсумкові" (Тематичні оценки от 8 и выше)
+      const thematicBody = document.getElementById('thematic-tbody');
+      if (thematicBody) {
+        thematicBody.innerHTML = coursesDetailedData.map(course => `
+          <tr class="h-[48px] hover:bg-[#FAFAFA] transition-colors">
+            <td class="px-4 py-2.5">
+              <div class="flex items-center gap-2.5">
+                <span class="px-1.5 py-0.5 rounded-[4px] bg-[#F1F3F4] text-[#5F6368] text-[11px] font-semibold">8В</span>
+                <span class="text-[#202124] font-normal">${course.name}</span>
+              </div>
+            </td>
+            <td class="px-4 py-2.5 text-center text-[#202124] font-medium tracking-widest">
+              ${course.thematic.join(' ')}
+            </td>
+            <td class="px-4 py-2.5 text-center text-[#5F6368]"></td>
+            <td class="px-4 py-2.5 text-center text-[#5F6368]"></td>
+            <td class="px-4 py-2.5 text-center text-[#5F6368]"></td>
+            <td class="px-4 py-2.5 text-center text-[#5F6368]"></td>
+            <td class="px-4 py-2.5 text-center text-[#5F6368]"></td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function switchAssessmentsSubTab(subTab) {
+      ['all', 'regular', 'groups', 'thematic'].forEach(t => {
+        const panel = document.getElementById('ass-view-' + t);
+        const btn = document.getElementById('sub-ass-' + t);
+        if (panel) panel.classList.toggle('hidden', t !== subTab);
+        if (btn) {
+          if (t === subTab) {
+            btn.classList.add('text-[#1A73E8]', 'border-[#1A73E8]');
+            btn.classList.remove('text-[#5F6368]', 'border-transparent');
+          } else {
+            btn.classList.remove('text-[#1A73E8]', 'border-[#1A73E8]');
+            btn.classList.add('text-[#5F6368]', 'border-transparent');
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // НАВИГАЦИЯ ПО РАЗДЕЛАМ И ОТРИСОВКА КАЛЕНДАРЯ И ПРОСТОРОВ
+    // =========================================================================
+    function navigateTo(section) {
+      ['calendar', 'spaces', 'analytics', 'report'].forEach(sec => {
+        const el = document.getElementById('view-' + sec);
+        const btn = document.getElementById('nav-' + sec);
+        if (el) el.classList.toggle('hidden', sec !== section);
+        if (btn) {
+          if (sec === section) {
+            btn.classList.add('text-[#1A73E8]', 'bg-[#E8F0FE]');
+            btn.classList.remove('text-[#5F6368]', 'hover:bg-[#F1F3F4]');
+          } else {
+            btn.classList.remove('text-[#1A73E8]', 'bg-[#E8F0FE]');
+            btn.classList.add('text-[#5F6368]', 'hover:bg-[#F1F3F4]');
+          }
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('calendar-grid');
+      if (!grid) return;
+
+      grid.innerHTML = calendarWeekData.map(dayObj => {
+        const isCurrentDay = dayObj.date === "16.12";
+        const lessonsHtml = dayObj.lessons.length > 0
+          ? dayObj.lessons.map(lesson => {
+              const clipIcon = lesson.clip ? `
+                <svg class="w-4 h-4 text-[#3C4043] -rotate-45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                </svg>
+              ` : '';
+
+              const videoIcon = lesson.video === 'blue' ? `
+                <span class="w-5 h-5 rounded-[5px] bg-[#1A73E8] text-white flex items-center justify-center">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
+                  </svg>
+                </span>
+              ` : (lesson.video === 'outline' ? `
+                <svg class="w-4 h-4 text-[#9AA0A6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                  <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                </svg>
+              ` : '');
+
+              const gradeBadge = lesson.grade ? `
+                <span class="text-[14px] font-medium text-[#202124] leading-none">
+                  ${lesson.grade}
+                </span>
+              ` : '';
+
+              const hasFooter = lesson.clip || lesson.video || lesson.grade;
+
+              return `
+                <div class="p-3 rounded-[8px] border border-[#E8EAED] border-l-[3.5px] ${lesson.border} bg-white shadow-[0_1px_3px_rgba(60,64,67,0.08)] hover:shadow-[0_2px_6px_rgba(60,64,67,0.12)] transition-shadow">
+                  <p class="text-[13px] font-medium text-[#202124] leading-snug">${lesson.subject}</p>
+                  <p class="text-[12.5px] font-medium text-[#3C4043] leading-snug mb-1">${lesson.cls}</p>
+                  ${lesson.topic ? `
+                    <p class="text-[11.5px] text-[#80868B] line-clamp-3 leading-[1.35] mb-2">${lesson.topic}</p>
+                  ` : ''}
+                  <div class="flex items-center gap-2 text-[11px] text-[#80868B] ${hasFooter ? 'mb-2' : ''}">
+                    ${lesson.num ? `
+                      <span class="px-1.5 py-0.5 rounded-[4px] border border-[#DADCE0] text-[#5F6368] text-[10.5px] font-normal leading-none">
+                        ${lesson.num}
+                      </span>
+                    ` : ''}
+                    <span>${lesson.time}</span>
+                  </div>
+                  ${hasFooter ? `
+                    <div class="flex items-center gap-2.5 pt-0.5">
+                      ${clipIcon}
+                      ${videoIcon}
+                      ${gradeBadge}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')
+          : `<div class="py-10 text-center text-[12px] text-[#9AA0A6]">Вихідний</div>`;
+
+        return `
+          <div class="flex flex-col bg-[#FAFAFA]/40">
+            <div class="px-3 py-2.5 border-b border-[#EBEBEB] text-center bg-white">
+              <p class="text-[12.5px] font-medium ${isCurrentDay ? 'text-[#1A73E8]' : 'text-[#5F6368]'}">${dayObj.day}</p>
+              <p class="text-[11.5px] mt-0.5 ${isCurrentDay ? 'text-[#1A73E8] font-semibold' : 'text-[#9AA0A6]'}">${dayObj.date}</p>
+            </div>
+            <div class="p-2.5 space-y-2.5 flex-1">
+              ${dayObj.tasksCount ? `
+                <button 
+                  type="button"
+                  onclick="showUnavailableModal('Завдання на ${dayObj.date}')"
+                  class="w-full px-3 py-2 rounded-[6px] bg-[#2979FF] hover:bg-[#1A73E8] text-white flex items-center justify-between text-[12.5px] font-medium shadow-[0_1px_2px_rgba(26,115,232,0.25)] transition-colors cursor-pointer"
+                >
+                  <span class="flex items-center gap-2">
+                    <svg class="w-4 h-4 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                      <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                      <line x1="9" y1="12" x2="15" y2="12"></line>
+                      <line x1="9" y1="16" x2="13" y2="16"></line>
+                    </svg>
+                    <span>Завдання</span>
+                  </span>
+                  <span class="font-semibold">${dayObj.tasksCount}</span>
+                </button>
+              ` : ''}
+              ${lessonsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSpacesCourses() {
+      const grid = document.getElementById('spaces-courses-grid');
+      if (!grid) return;
+
+      const query = (document.getElementById('spaces-search')?.value || '').trim().toLowerCase();
+      const filtered = coursesDetailedData.filter(c => c.name.toLowerCase().includes(query));
+
+      grid.innerHTML = filtered.map(course => `
+        <div class="rounded-[12px] border border-[#E0E0E0] overflow-hidden bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] select-none">
+          <div class="h-32 bg-gradient-to-br ${course.cover} relative p-3 flex items-center justify-center">
+            <span class="absolute top-3 left-3 bg-[#D93025] text-white text-[11px] font-semibold px-2 py-0.5 rounded-[5px]">8В</span>
+            <span class="text-4xl opacity-80">${course.icon}</span>
+          </div>
+          <div class="p-4">
+            <h3 class="text-[14.5px] font-medium text-[#202124] truncate mb-3">${course.name}</h3>
+            <div class="flex items-center justify-between text-[12.5px] text-[#5F6368] pt-2 border-t border-[#F1F3F4]">
+              <span class="flex items-center gap-1 font-medium text-[#188038]">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+                ${course.avg}
+              </span>
+              <span class="flex items-center gap-1">
+                <svg class="w-4 h-4 text-[#80868B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+                ${course.msgs}
+              </span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function switchSpaceTab(tab) {
+      ['courses', 'my-class', 'communities', 'archive'].forEach(t => {
+        const panel = document.getElementById('space-panel-' + t);
+        const btn = document.getElementById('sp-tab-' + t);
+        if (panel) panel.classList.toggle('hidden', t !== tab);
+        if (btn) {
+          if (t === tab) {
+            btn.classList.add('text-[#1A73E8]', 'border-[#1A73E8]');
+            btn.classList.remove('text-[#5F6368]', 'border-transparent');
+          } else {
+            btn.classList.remove('text-[#1A73E8]', 'border-[#1A73E8]');
+            btn.classList.add('text-[#5F6368]', 'border-transparent');
+          }
+        }
+      });
+    }
+
+    function toggleSubjectDetails(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function switchAnalyticsTab(tab) {
+      ['digest', 'assessments'].forEach(t => {
+        const panel = document.getElementById('analytics-panel-' + t);
+        const btn = document.getElementById('an-tab-' + t);
+        if (panel) panel.classList.toggle('hidden', t !== tab);
+        if (btn) {
+          if (t === tab) {
+            btn.classList.add('text-[#1A73E8]', 'border-[#1A73E8]');
+            btn.classList.remove('text-[#5F6368]', 'border-transparent');
+          } else {
+            btn.classList.remove('text-[#1A73E8]', 'border-[#1A73E8]');
+            btn.classList.add('text-[#5F6368]', 'border-transparent');
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // ОТРИСОВКА ТАБЕЛЯ
+    // =========================================================================
+    function renderReportTable() {
+      const tbody = document.getElementById('subjects-tbody');
+      if (!tbody) return;
+
+      tbody.innerHTML = subjectsData.map((subject) => `
+        <tr class="h-[53px] hover:bg-[#FAFAFA] transition-colors">
+          <td class="px-3 sm:px-4 py-3.5 text-[#3C4043] font-normal leading-snug">
+            ${subject.name}
+          </td>
+          <td class="px-3 sm:px-5 py-3.5 text-[#202124] font-normal">
+            ${subject.sem1}
+          </td>
+          <td class="px-3 sm:px-5 py-3.5 text-[#202124] font-normal">
+            ${subject.sem2}
+          </td>
+          <td class="px-3 sm:px-5 py-3.5 text-[#202124] font-normal">
+            ${subject.year}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // ОКНО ОШИБКИ: "СТОРІНКА ТИМЧАСОВО НЕДОСТУПНА"
+    // =========================================================================
+    function showUnavailableModal(sectionName) {
+      const modal = document.getElementById('unavailable-modal');
+      const badge = document.getElementById('unavailable-section-badge');
+      if (badge && sectionName) {
+        badge.textContent = sectionName + ' · Помилка 503';
+      }
+      if (modal) {
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function hideUnavailableModal() {
+      const modal = document.getElementById('unavailable-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+    }
+
+    // =========================================================================
+    // ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCalendar();
+      renderSpacesCourses();
+      renderAnalyticsAssessments();
+      renderReportTable();
+      // По умолчанию открываем Расписание (как в начале нового видео),
+      // при этом через левое меню доступны Простори, Аналітика и Табель
+      navigateTo('calendar');
+    });
+  </script>
+</body>
+</html>
